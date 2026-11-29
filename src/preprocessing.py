@@ -181,8 +181,18 @@ def build_and_save_dataset(
     transform = grid["transform"]
     to_wgs84 = Transformer.from_crs(grid["crs"], "EPSG:4326", always_xy=True)
 
-    # 1. Load Landsat comparison valid mask first so 2024 test patches share common valid pixels
+    # 1. Load Landsat comparison valid mask first (mosaic same-pass WRS 146038+146039 if available)
     ls_8ch, ls_valid = compute_8ch_and_valid_mask(landsat_meta["file"], sensor="landsat")
+    ls_scene_label = landsat_meta["scene_id"]
+    ls_companion_tif = paths["raw_landsat"] / "LC09_L2SP_146039_20241026_02_T1_gangotri_30m.tif"
+    if ls_companion_tif.exists() and "146038_20241026" in ls_scene_label:
+        ls_8ch_b, ls_valid_b = compute_8ch_and_valid_mask(ls_companion_tif, sensor="landsat")
+        fill_mask = (ls_valid == 0) & (ls_valid_b == 1)
+        if np.any(fill_mask):
+            ls_8ch[:, fill_mask] = ls_8ch_b[:, fill_mask]
+            ls_valid[fill_mask] = 1
+            ls_scene_label = "LC09_L2SP_146038_20241026_02_T1+LC09_L2SP_146039_20241026_02_T1"
+            print(f"[landsat] Mosaicked same-pass 146038+146039 -> valid study coverage={ls_valid.mean():.4f}")
 
     split_records: Dict[str, List[Dict[str, Any]]] = {"train": [], "validation": [], "test": []}
     split_tensors: Dict[str, List[Tuple[np.ndarray, np.ndarray, np.ndarray]]] = {
@@ -355,7 +365,7 @@ def build_and_save_dataset(
                 "dataset_provider": landsat_meta["provider"],
                 "original_source_url": landsat_meta["source_url"],
                 "satellite_name": landsat_meta["satellite"],
-                "product_scene_id": landsat_meta["scene_id"],
+                "product_scene_id": ls_scene_label,
                 "acquisition_date": landsat_meta["acquisition_date"],
                 "download_date": landsat_meta["download_date"],
                 "cloud_coverage_pct": landsat_meta["cloud_coverage"],

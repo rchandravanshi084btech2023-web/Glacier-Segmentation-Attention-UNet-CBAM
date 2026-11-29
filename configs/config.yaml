@@ -58,7 +58,7 @@ dataset:
   strides:
     train: 192
     validation: 160
-    test: 128
+    test: 96
   min_valid_fraction: 0.90
   # Allow terrain/non-glacier patches too, while prioritizing glacier-containing patches for balanced representation
   min_glacier_fraction_priority: 0.005
