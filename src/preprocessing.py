@@ -149,15 +149,19 @@ def select_balanced_patches(
         chosen = g_idx + t_idx
         if len(chosen) < quota:
             rem_pool = list(set(sub.index.tolist()) - set(chosen))
-            extra = rng.choice(np.array(rem_pool), size=quota - len(chosen), replace=False).tolist()
-            chosen.extend(extra)
+            take = min(len(rem_pool), quota - len(chosen))
+            if take > 0:
+                extra = rng.choice(np.array(rem_pool), size=take, replace=False).tolist()
+                chosen.extend(extra)
         selected_indices.extend(chosen)
 
     # Top up if any scene had fewer than quota
     if len(selected_indices) < target_count:
         rem_pool = list(set(df.index.tolist()) - set(selected_indices))
-        extra = rng.choice(np.array(rem_pool), size=target_count - len(selected_indices), replace=False).tolist()
-        selected_indices.extend(extra)
+        take = min(len(rem_pool), target_count - len(selected_indices))
+        if take > 0:
+            extra = rng.choice(np.array(rem_pool), size=take, replace=False).tolist()
+            selected_indices.extend(extra)
 
     return [candidates[idx] for idx in sorted(selected_indices[:target_count])]
 
@@ -233,6 +237,7 @@ def build_and_save_dataset(
                 )
 
         target_n = int(cfg["dataset"]["target_counts"][split_name])
+        print(f"[{split_name}] {len(candidates)} valid candidate patches found across {len(scene_ids)} scenes (target={target_n})")
         chosen = select_balanced_patches(candidates, target_n, seed=seed)
 
         # Group selected windows by scene so each scene raster is loaded once
