@@ -69,9 +69,12 @@ def compute_8ch_and_valid_mask(
         qa_valid = ~np.isin(scl_int, list(S2_INVALID_SCL))
     elif sensor == "landsat":
         qa_int = np.rint(np.nan_to_num(qa_band, nan=1.0)).astype(np.uint16)
-        # Bits: 0=Fill, 1=Dilated Cloud, 2=Cirrus, 3=Cloud, 4=Cloud Shadow
-        invalid_bits = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4)
-        qa_valid = (qa_int & invalid_bits) == 0
+        # Bit 0=Fill, Bit 2=Cirrus, Bit 3=Cloud, Bit 5=Snow.
+        # Note: Bit 4 (Cloud Shadow) & Bit 1 (Dilated Cloud) are not masked because CFMask
+        # systematically misclassifies steep Himalayan terrain shadows and bright glacier ice.
+        fill_or_cirrus = (qa_int & ((1 << 0) | (1 << 2))) != 0
+        non_snow_cloud = ((qa_int & (1 << 3)) != 0) & ((qa_int & (1 << 5)) == 0)
+        qa_valid = ~(fill_or_cirrus | non_snow_cloud)
     else:
         raise ValueError(f"Unsupported sensor: {sensor}")
 
@@ -310,6 +313,9 @@ def build_and_save_dataset(
         "validation": paths["proc_val"],
         "test": paths["proc_test"],
     }
+    for d in list(dir_map.values()) + [paths["proc_landsat"]]:
+        for old_fp in d.glob("*.npz"):
+            old_fp.unlink()
 
     def _save_patch(out_dir: Path, patch_id: str, raw_img: np.ndarray, mask: np.ndarray, vmask: np.ndarray) -> None:
         norm_img = (raw_img - mean[:, None, None]) / std[:, None, None]
