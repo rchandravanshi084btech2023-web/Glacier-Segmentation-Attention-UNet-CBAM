@@ -42,6 +42,7 @@ scenes:
     - "S2A_44RLV_20231105_0_L2A"
   test:
     - "S2B_44RLV_20241015_0_L2A"
+    - "S2A_44RLV_20241027_0_L2A"
   landsat_test_candidates:
     - "LC09_L2SP_146038_20241026_02_T1"
     - "LC09_L2SP_146039_20241026_02_T1"
@@ -58,7 +59,7 @@ dataset:
   strides:
     train: 192
     validation: 160
-    test: 96
+    test: 128
   min_valid_fraction: 0.90
   # Allow terrain/non-glacier patches too, while prioritizing glacier-containing patches for balanced representation
   min_glacier_fraction_priority: 0.005

@@ -19,7 +19,7 @@ This project uses exclusively authentic, publicly verifiable Earth observation d
 - **Scenes Used (Temporal Split):**
   - **Training (2021–2022):** `S2B_44RLV_20211120_1_L2A` (preferred), `S2A_44RLV_20221028_0_L2A` (preferred), `S2B_44RLV_20211028_1_L2A`, `S2B_44RLV_20211107_1_L2A`, `S2A_44RLV_20211112_1_L2A`, `S2B_44RLV_20221026_0_L2A`, `S2B_44RLV_20221102_0_L2A`, `S2A_44RLV_20221117_0_L2A`
   - **Validation (2023):** `S2A_44RLV_20231112_0_L2A` (preferred), `S2A_44RLV_20231105_0_L2A`
-  - **Independent Test (2024):** `S2B_44RLV_20241015_0_L2A` (preferred)
+  - **Independent Test (2024):** `S2B_44RLV_20241015_0_L2A` (preferred), `S2A_44RLV_20241027_0_L2A` (low-cloud full-tile Oct 2024 acquisition matching Landsat-9 2024-10-26)
 - **License:** Copernicus Open Access / CC BY-SA 3.0 IGO
 
 ## 2. Landsat 8/9 Collection 2 Level-2 Surface Reflectance (OLI / OLI-2)
