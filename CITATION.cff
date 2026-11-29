@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software or workflow, please cite it using the metadata below."
+title: "Glacier Segmentation Using Attention U-Net and CBAM with Sentinel-2 and Landsat Cross-Sensor Statistical Analysis"
+type: software
+authors:
+  - family-names: Chandravanshi
+    given-names: Rameshwar
+    email: rchandravanshi084.btech2023@it.nitrr.ac.in
+    affiliation: National Institute of Technology Raipur
+  - family-names: Verma
+    given-names: Piyush Kumar
+    affiliation: National Institute of Technology Raipur
+  - family-names: Sahu
+    given-names: Deepanshu
+    affiliation: National Institute of Technology Raipur
+repository-code: "https://github.com/rchandravanshi084btech2023-web/Glacier-Segmentation-Attention-UNet-CBAM"
+keywords:
+  - glacier segmentation
+  - Attention U-Net
+  - CBAM
+  - Sentinel-2
+  - Landsat 8/9
+  - Gangotri Glacier
+  - Garhwal Himalaya
+  - remote sensing
+date-released: 2026-11-29

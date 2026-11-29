@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Jupyter / Colab
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# Large geospatial data, raw imagery, processed patches, and model weights (stored in Google Drive)
+data/raw/
+data/processed/
+*.tif
+*.tiff
+*.jp2
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.zip
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.h5
+checkpoints/
+models/*.pth
+models/*.pt
+
+# Credentials and secrets
+.env.*
+*.pem
+*.key
+credentials.json
+token.json
+client_secret*.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

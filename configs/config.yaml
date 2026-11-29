@@ -1,0 +1,103 @@
+# Configuration for Glacier Segmentation Using Lightweight Attention U-Net + CBAM
+# Study Area: Gangotri Glacier Basin, Garhwal Himalaya (RGI Region 15, RGI60-15.06881)
+
+project:
+  name: "Glacier-Segmentation-Attention-UNet-CBAM"
+  seed: 42
+  drive_root: "/content/drive/MyDrive/Glacier_Segmentation_Project"
+  local_cache_root: "/content/glacier_cache"
+
+study_area:
+  name: "Gangotri Glacier Basin, Garhwal Himalaya"
+  primary_glacier_id: "RGI60-15.06881"
+  rgi_region: 15
+  crs: "EPSG:32644"
+  resolution_m: 30.0
+  patch_size: 256
+  # Bounding box [min_lon, min_lat, max_lon, max_lat] inside overlap of all 44RLV west+full swaths and Landsat WRS 145/146
+  bbox_wgs84: [78.92, 30.65, 79.34, 31.32]
+
+data_sources:
+  sentinel2_stac: "https://earth-search.aws.element84.com/v1"
+  sentinel2_collection: "sentinel-2-l2a"
+  landsat_stac: "https://planetarycomputer.microsoft.com/api/stac/v1"
+  landsat_collection: "landsat-c2-l2"
+  rgi_wfs_url: "https://www.glims.org/geoserver/ows"
+  rgi_wfs_layer: "GLIMS:RGI_SouthAsiaEast"
+
+scenes:
+  # Temporal split: 2021-2022 Train, 2023 Validation, 2024 Independent Test
+  # Preferred scenes from original report are listed first in each split
+  train:
+    - "S2B_44RLV_20211120_1_L2A"
+    - "S2A_44RLV_20221028_0_L2A"
+    - "S2B_44RLV_20211028_1_L2A"
+    - "S2B_44RLV_20211107_1_L2A"
+    - "S2A_44RLV_20211112_1_L2A"
+    - "S2B_44RLV_20221026_0_L2A"
+    - "S2B_44RLV_20221102_0_L2A"
+    - "S2A_44RLV_20221117_0_L2A"
+  validation:
+    - "S2A_44RLV_20231112_0_L2A"
+    - "S2A_44RLV_20231105_0_L2A"
+  test:
+    - "S2B_44RLV_20241015_0_L2A"
+  landsat_test_candidates:
+    - "LC09_L2SP_146038_20241026_02_T1"
+    - "LC09_L2SP_146039_20241026_02_T1"
+    - "LC08_L2SP_145038_20241027_02_T1"
+    - "LC09_L2SP_145038_20241019_02_T1"
+
+dataset:
+  target_counts:
+    train: 400
+    validation: 100
+    test: 75
+    landsat_paired: 75
+  # Stride per split controls within-scene spatial overlap (256 = non-overlapping, 192 = 25% overlap, 128 = 50% overlap)
+  strides:
+    train: 192
+    validation: 160
+    test: 128
+  min_valid_fraction: 0.90
+  # Allow terrain/non-glacier patches too, while prioritizing glacier-containing patches for balanced representation
+  min_glacier_fraction_priority: 0.005
+  channels:
+    - "B02_Blue"
+    - "B03_Green"
+    - "B04_Red"
+    - "B08_NIR"
+    - "B11_SWIR1"
+    - "B12_SWIR2"
+    - "NDSI"
+    - "NDVI"
+
+model:
+  name: "LightweightCBAMAttentionUNet"
+  in_channels: 8
+  out_channels: 1
+  features: [16, 32, 64, 128]
+  bottleneck_channels: 256
+  cbam_reduction: 8
+  cbam_spatial_kernel: 7
+
+training:
+  framework: "PyTorch"
+  optimizer: "AdamW"
+  learning_rate: 0.0002
+  weight_decay: 0.0001
+  batch_size: 16
+  max_epochs: 15
+  early_stopping_patience: 4
+  scheduler: "CosineAnnealingLR"
+  loss_bce_weight: 0.5
+  loss_dice_weight: 0.5
+  prediction_threshold: 0.50
+  mixed_precision: true
+  num_workers: 2
+  augment: true
+
+evaluation:
+  bootstrap_resamples: 5000
+  alpha: 0.05
+  pixel_area_km2: 0.0009  # 30m x 30m = 900 m^2 = 0.0009 km^2
